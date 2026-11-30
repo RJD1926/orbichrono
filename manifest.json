@@ -1,0 +1,18 @@
+{
+  "name": "Next Level Modern Clock & Calendar",
+  "short_name": "ClockDial",
+  "description": "Smartwatch-style concentric clock, calendar, focus timer, weather, and habit dashboard.",
+  "start_url": "./index55.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#292929",
+  "theme_color": "#202020",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

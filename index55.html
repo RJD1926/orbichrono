@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#202020">
+  <title>Next Level Modern Clock &amp; Calendar</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23292929'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%23FF2D55' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='14' fill='%23202020'/%3E%3Cline x1='32' y1='32' x2='32' y2='22' stroke='%23fff' stroke-width='3' stroke-linecap='round'/%3E%3Cline x1='32' y1='32' x2='40' y2='32' stroke='%23ccc' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link href="https://fonts.googleapis.com/css?family=Roboto+Mono:400,500,700" rel="stylesheet">
+  <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.6.3/css/font-awesome.min.css">
+  <link rel="stylesheet" href="style55.css">
+</head>
+
+<body>
+  <!-- Subtle floating HUD controls; auto-dims in Zen mode -->
+  <nav class="hud-controls" id="hud-controls" aria-label="Dashboard controls">
+    <button type="button" class="hud-btn" id="btn-mode" title="Switch dial mode (M)" aria-label="Cycle center dial mode">
+      <i class="fa fa-tachometer" aria-hidden="true"></i>
+      <span id="hud-mode-label">ANALOG</span>
+    </button>
+    <button type="button" class="hud-btn" id="btn-tz" title="Switch timezone" aria-label="Cycle timezone">
+      <i class="fa fa-globe" aria-hidden="true"></i>
+      <span id="hud-tz-label">LOCAL</span>
+    </button>
+    <button type="button" class="hud-btn" id="btn-outer-ring" title="Toggle outer progress ring" aria-label="Cycle outer progress ring metric">
+      <i class="fa fa-circle-o-notch" aria-hidden="true"></i>
+      <span id="hud-outer-label">DAY</span>
+    </button>
+    <button type="button" class="hud-btn" id="btn-sweep" title="Toggle Quartz Tick or Smooth Sweep" aria-label="Toggle second hand motion">
+      <i class="fa fa-clock-o" aria-hidden="true"></i>
+      <span id="hud-sweep-label">TICK</span>
+    </button>
+    <button type="button" class="hud-btn" id="btn-sound" title="Toggle tick sound (S)" aria-label="Toggle mechanical tick sound">
+      <i class="fa fa-volume-off" id="hud-sound-icon" aria-hidden="true"></i>
+      <span id="hud-sound-label">MUTE</span>
+    </button>
+    <button type="button" class="hud-btn" id="btn-ambient" title="Toggle offline rain focus soundscape" aria-label="Toggle ambient rain focus audio">
+      <i class="fa fa-headphones" aria-hidden="true"></i>
+      <span id="hud-ambient-label">RAIN</span>
+    </button>
+    <button type="button" class="hud-btn" id="btn-theme" title="Cycle theme (T)" aria-label="Cycle visual theme">
+      <i class="fa fa-adjust" aria-hidden="true"></i>
+      <span id="hud-theme-label">DARK</span>
+    </button>
+    <button type="button" class="hud-btn" id="btn-note" title="Multi-date reminders" aria-label="Open reminder notes">
+      <i class="fa fa-bell-o" aria-hidden="true"></i>
+      <span>NOTE</span>
+      <span class="note-indicator" id="hud-note-dot" aria-hidden="true"></span>
+    </button>
+    <button type="button" class="hud-btn" id="btn-zen" title="Fullscreen / Zen desk clock (F)" aria-label="Toggle Zen fullscreen mode">
+      <i class="fa fa-expand" id="hud-zen-icon" aria-hidden="true"></i>
+    </button>
+  </nav>
+
+  <main class="dashboard" aria-label="Smartwatch Clock and Calendar Dashboard">
+    <div class="side-ring-slot" id="weather-slot">
+      <div class='side-ring' id='weather' role='button' tabindex='0' aria-label='Live weather widget. Click to toggle Celsius or Fahrenheit'>
+        <button type='button' class='weather-city-btn' id='weather-city-btn' title='Search or change city' aria-label='Change weather city'>
+          <i class='fa fa-map-marker' aria-hidden='true'></i>
+        </button>
+        <div class='fa fa-cloud' id='weather-icon' aria-hidden='true'></div>
+        <p class='temperature' id='weather-temp'>14&#176;C</p>
+        <p class='weather-condition' id='weather-condition'>CLOUDY</p>
+        <p class='weather-meta' id='weather-meta'>LOCAL · TAP °C/°F</p>
+      </div>
+    </div>
+
+    <section class="clock-stage" id="clock-stage" aria-label="Concentric Clock and Calendar Dials">
+      <div class="clock-stage-inner" id="clock-stage-inner">
+        <!-- Outer progress SVG ring tightly framing #r3 -->
+        <svg class="outer-ring-svg" id="outer-ring-svg" viewBox="0 0 468 468" aria-hidden="true">
+          <circle class="outer-ring-track" cx="234" cy="234" r="228"></circle>
+          <circle class="outer-ring-progress" id="outer-ring-progress" cx="234" cy="234" r="228"></circle>
+        </svg>
+
+        <div class='center-dial' id='center-dial' role='button' tabindex='0' aria-label='Center clock dial. Click to switch modes'>
+          <h1 class='center-preview'>HELLO</h1>
+          <div class='head'></div>
+          <div class='torso'></div>
+
+          <svg class='pomo-svg' viewBox='0 0 150 150' aria-hidden='true'>
+            <circle class='pomo-track' cx='75' cy='75' r='68'></circle>
+            <circle class='pomo-progress' id='pomo-progress' cx='75' cy='75' r='68'></circle>
+          </svg>
+
+          <div class='hand-container' id='minutes'>
+            <div class='minute-hand'></div>
+          </div>
+          <div class='hand-container' id='hours'>
+            <div class='hour-hand'></div>
+          </div>
+          <div class='hand-container' id='seconds'>
+            <div class='second-hand'></div>
+          </div>
+          <div class='dial-pin' aria-hidden='true'></div>
+
+          <div class='center-overlay' id='center-overlay' aria-live='polite'>
+            <div class='dial-alarm-chip' id='dial-alarm-chip' hidden>
+              <i class='fa fa-bell-o' aria-hidden='true'></i>
+              <span id='dial-alarm-text'></span>
+            </div>
+            <div class='dial-mode-badge' id='dial-mode-badge'>ANALOG</div>
+            <div class='dial-readout' id='dial-readout'></div>
+            <div class='dial-sub' id='dial-sub'></div>
+            <div class='dial-actions' id='dial-actions'>
+              <button type='button' class='dial-action-btn' id='dial-play-btn' aria-label='Start or pause timer'>
+                <i class='fa fa-play' aria-hidden='true'></i>
+              </button>
+              <button type='button' class='dial-action-btn' id='dial-reset-btn' aria-label='Reset timer'>
+                <i class='fa fa-undo' aria-hidden='true'></i>
+              </button>
+              <button type='button' class='dial-action-btn dial-config-btn' id='dial-config-btn' title='Configure countdown or alarm' aria-label='Configure timer or alarm'>
+                <i class='fa fa-sliders' aria-hidden='true'></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class='day-name-dial'>
+          <div class='ring-back'></div>
+          <div class='ring' id='r1'>
+            <h1 class='day-name-preview'>DAY NAME</h1>
+            <h2 class='day-name-text'>MON TUE WED THU FRI SAT SUN</h2>
+          </div>
+        </div>
+
+        <div class='month-dial'>
+          <div class='ring-back'></div>
+          <div class='ring' id='r2'>
+            <h1 class='month-preview'>MONTH</h1>
+            <h2 class='month-text'>JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC</h2>
+          </div>
+        </div>
+
+        <div class='day-dial'>
+          <div class='ring-back'></div>
+          <div class='ring' id='r3'>
+            <h1 class='day-preview'>DAY</h1>
+            <h2 class='day-text'>01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31</h2>
+          </div>
+        </div>
+
+        <button type='button' class='dial-note-dot' id='dial-note-dot' title='View today reminder' aria-label='Saved reminder indicator'></button>
+        <div class='outer-ring-caption' id='outer-ring-caption' aria-hidden='true'>DAY 0%</div>
+      </div>
+    </section>
+
+    <div class="side-ring-slot" id="steps-slot">
+      <div class='side-ring' id='steps' aria-label='Weekly activity and habit tracker'>
+        <div class='steps-header'>
+          <button type='button' class='steps-cat-btn' id='steps-cat-btn' title='Switch habit category' aria-label='Switch tracked habit category'>
+            <span id='steps-cat-label'>STEPS</span>
+          </button>
+          <span class='steps-status' id='steps-status'>0%</span>
+          <span class='steps-streak' id='steps-streak' title='Consecutive active days'>
+            <i class='fa fa-bolt' aria-hidden='true'></i>
+            <span id='steps-streak-val'>0D</span>
+          </span>
+          <button type='button' class='steps-reset-btn' id='steps-reset-btn' title='Reset weekly bars' aria-label='Reset weekly tracker'>
+            <i class='fa fa-undo' aria-hidden='true'></i>
+          </button>
+        </div>
+        <div class='bars'>
+          <div class='bar' data-day='1' role='button' tabindex='0' aria-label='Monday progress'>
+            <div class='day-letter'>M</div>
+            <div class='x' id='x1'></div>
+          </div>
+          <div class='bar' data-day='2' role='button' tabindex='0' aria-label='Tuesday progress'>
+            <div class='day-letter'>T</div>
+            <div class='x' id='x2'></div>
+          </div>
+          <div class='bar' data-day='3' role='button' tabindex='0' aria-label='Wednesday progress'>
+            <div class='day-letter'>W</div>
+            <div class='x' id='x3'></div>
+          </div>
+          <div class='bar' data-day='4' role='button' tabindex='0' aria-label='Thursday progress'>
+            <div class='day-letter'>T</div>
+            <div class='x' id='x4'></div>
+          </div>
+          <div class='bar' data-day='5' role='button' tabindex='0' aria-label='Friday progress'>
+            <div class='day-letter'>F</div>
+            <div class='x' id='x5'></div>
+          </div>
+          <div class='bar' data-day='6' role='button' tabindex='0' aria-label='Saturday progress'>
+            <div class='day-letter'>S</div>
+            <div class='x' id='x6'></div>
+          </div>
+          <div class='bar' data-day='7' role='button' tabindex='0' aria-label='Sunday progress'>
+            <div class='day-letter'>S</div>
+            <div class='x' id='x7'></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Multi-Date Reminder Note Popover -->
+  <div class="popover-panel note-popover" id="note-popover" role="dialog" aria-modal="false" aria-labelledby="note-popover-title" hidden>
+    <div class="popover-header">
+      <span id="note-popover-title">REMINDERS</span>
+      <span class="popover-badge" id="note-count-badge">0 SAVED</span>
+      <button type="button" class="popover-close-btn" id="note-close-btn" aria-label="Close note popover">
+        <i class="fa fa-times" aria-hidden="true"></i>
+      </button>
+    </div>
+    <div class="note-date-nav">
+      <button type="button" class="note-nav-btn" id="note-prev-btn" aria-label="Previous day">
+        <i class="fa fa-chevron-left" aria-hidden="true"></i>
+      </button>
+      <input type="date" id="note-date-picker" class="popover-input note-date-input" aria-label="Select reminder date">
+      <button type="button" class="note-nav-btn note-today-btn" id="note-today-btn">TODAY</button>
+      <button type="button" class="note-nav-btn" id="note-next-btn" aria-label="Next day">
+        <i class="fa fa-chevron-right" aria-hidden="true"></i>
+      </button>
+    </div>
+    <textarea id="note-input" class="popover-input" maxlength="180" rows="3" placeholder="Add a quick reminder for this date..." aria-label="Reminder note text"></textarea>
+    <div class="popover-footer">
+      <span class="popover-feedback" id="note-feedback"></span>
+      <div class="popover-btn-group">
+        <button type="button" class="popover-btn secondary" id="note-clear-btn">CLEAR</button>
+        <button type="button" class="popover-btn primary" id="note-save-btn">SAVE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Weather City Search Popover -->
+  <div class="popover-panel city-popover" id="city-popover" role="dialog" aria-modal="false" aria-labelledby="city-popover-title" hidden>
+    <div class="popover-header">
+      <span id="city-popover-title">WEATHER LOCATION</span>
+      <button type="button" class="popover-close-btn" id="city-close-btn" aria-label="Close city search popover">
+        <i class="fa fa-times" aria-hidden="true"></i>
+      </button>
+    </div>
+    <form class="city-search-row" id="city-search-form">
+      <input type="text" id="city-input" class="popover-input" maxlength="60" placeholder="Search city (e.g. Mumbai, Tokyo)..." aria-label="City name">
+      <button type="submit" class="popover-btn primary" id="city-search-btn">GO</button>
+    </form>
+    <div class="city-results" id="city-results"></div>
+    <div class="popover-footer">
+      <span class="popover-feedback" id="city-feedback"></span>
+      <button type="button" class="popover-btn secondary" id="city-gps-btn">USE GPS</button>
+    </div>
+  </div>
+
+  <!-- Countdown & Alarm Setup Popover -->
+  <div class="popover-panel timer-popover" id="timer-popover" role="dialog" aria-modal="false" aria-labelledby="timer-popover-title" hidden>
+    <div class="popover-header">
+      <span id="timer-popover-title">TIMER &amp; ALARM</span>
+      <button type="button" class="popover-close-btn" id="timer-close-btn" aria-label="Close timer settings">
+        <i class="fa fa-times" aria-hidden="true"></i>
+      </button>
+    </div>
+    <div class="timer-section-label">QUICK COUNTDOWN</div>
+    <div class="timer-presets">
+      <button type="button" class="popover-btn secondary timer-preset-btn" data-mins="5">5M</button>
+      <button type="button" class="popover-btn secondary timer-preset-btn" data-mins="10">10M</button>
+      <button type="button" class="popover-btn secondary timer-preset-btn" data-mins="15">15M</button>
+      <button type="button" class="popover-btn secondary timer-preset-btn" data-mins="30">30M</button>
+    </div>
+    <div class="timer-section-label">DAILY ALARM</div>
+    <div class="alarm-row">
+      <input type="time" id="alarm-time-input" class="popover-input alarm-time-input" aria-label="Alarm time">
+      <button type="button" class="popover-btn primary" id="alarm-set-btn">SET</button>
+      <button type="button" class="popover-btn secondary" id="alarm-clear-btn">OFF</button>
+    </div>
+    <div class="popover-footer">
+      <span class="popover-feedback" id="timer-feedback"></span>
+      <button type="button" class="popover-btn secondary" id="notify-perm-btn">ALERTS</button>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.1.0/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/lettering.js/0.6.1/jquery.lettering.min.js"></script>
+  <script src="script55.js"></script>
+</body>
+
+</html>
